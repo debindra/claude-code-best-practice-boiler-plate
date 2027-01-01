@@ -10,4 +10,4 @@
 
 Then keep only the Claude-specific lines below it.
 
-Source: [Share one file with other coding tools](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools). The `@file` import line has not been tried in this repo. Check that page before you rely on it.
+Source: [Share one file with other coding tools](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools). Tried on 1 January 2027 in Claude Code 2.1.358: with this line, the text of both files reached the model.

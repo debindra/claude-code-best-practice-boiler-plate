@@ -4,7 +4,7 @@ Nothing in this folder is switched on. The starter works fully without any of it
 
 Each example says what it does, when to use it and how to turn it on. Settings files are JSON and cannot hold comments, so the notes are here.
 
-These follow the Claude Code docs as read on 1 January 2027. None of them has been run in a Claude Code session by the author of this repo yet. See `docs/verification.md`.
+These follow the Claude Code docs as read on 1 January 2027. Each one was tried on that day in Claude Code 2.1.358, on Linux. What was tried and what happened is in `docs/verification.md`.
 
 ## Sandbox, in strict mode: `sandbox.settings.json`
 
