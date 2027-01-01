@@ -6,7 +6,9 @@ Get the project running, and see what Claude Code already knows about it before 
 
 ## Before you start
 
-Install Node 22.13 or newer, pnpm, Git, `jq` and Claude Code. Sign in to Claude Code once by running `claude`.
+Install Node 22.13 or newer, pnpm, Git, `jq` and Claude Code 2.1.295 or newer. Sign in to Claude Code once by running `claude`.
+
+The lessons use your own Claude plan. Only lesson 6 runs without you watching, and it stops after 20 turns per file.
 
 ## Steps
 

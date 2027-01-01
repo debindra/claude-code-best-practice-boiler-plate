@@ -18,6 +18,8 @@ scripts/claude/migrate.sh files.txt
 
 The script refuses to run on `main`. Each run may only read, edit, `git add` and `git commit`, and stops after 20 turns. Lesson 6 walks through it.
 
+About `--bare`: it makes scripted runs start faster by skipping `CLAUDE.md`, hooks, skills and MCP servers. It does not use a Claude plan sign-in, so it needs `ANTHROPIC_API_KEY`. The script adds `--bare` only when that key is set. Without a key it runs with your normal sign-in, and this project's hooks run too. Deny rules apply either way. Source: [Run Claude Code programmatically](https://code.claude.com/docs/en/headless.md).
+
 ## On a timer, while your session is open: `/loop`
 
 ```text

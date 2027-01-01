@@ -44,6 +44,16 @@ If you skipped it, run `pnpm lesson:start 3`. You get an example `SPEC.md`.
 6. Watch what happens when Claude tries to finish.
 7. Save your work: `git add -A && git commit -m "Add the rate limiter"`
 
+### Compare with one finished answer
+
+The `solution` branch has a complete rate limiter and its `SPEC.md`. It is one valid answer, not the only one. If your spec made different choices, your code should differ.
+
+```bash
+git diff solution -- SPEC.md src/middleware
+```
+
+If Git says it does not know `solution`, run `git fetch origin solution:solution` first.
+
 ## What you should see
 
 - Part A: Claude ends by showing the command and its output, not just "all tests pass".

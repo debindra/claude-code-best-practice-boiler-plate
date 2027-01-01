@@ -38,7 +38,7 @@ These follow the Claude Code docs as read on 1 January 2027. None of them has be
 
 - **What it does:** shows the shape of a managed settings file. Rules in it apply to everyone in the organization and cannot be overridden by a project.
 - **When to use it:** you administer Claude Code for a company or a school and a rule must hold in every repo. (Video chapter 4.)
-- **How to turn it on:** an administrator deploys it. Where the file goes depends on the operating system, so follow [the settings docs](https://code.claude.com/docs/en/settings.md#settings-files). This repo does not cover that step.
+- **How to turn it on:** an administrator deploys it, as a file on each machine, through device management, or from the claude.ai admin console. Follow [the managed settings docs](https://code.claude.com/docs/en/managed-settings.md). This repo does not cover that step.
 
 ## Connecting an outside tool: `mcp.json.example`
 
