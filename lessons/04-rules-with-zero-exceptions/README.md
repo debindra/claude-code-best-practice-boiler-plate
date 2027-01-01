@@ -65,7 +65,7 @@ This removes the migrations lock on your lesson branch, so you can build it your
 
 ## One more thing
 
-A rule matches a tool call, not an intention. `Read(./.env)` stops the Read tool, but a script that opens `.env` can still get through. To close that gap, see the sandbox example in `examples/claude/`.
+A rule matches a tool call, not an intention. `Read(./.env)` stops the Read tool, and Claude Code also refuses a plain `cat .env`. But a program that opens the file itself, such as a short Node script, still gets through. To close that gap, see the sandbox example in `examples/claude/`: with it on, the same script gets "permission denied".
 
 ## Finish
 

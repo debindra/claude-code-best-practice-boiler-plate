@@ -4,15 +4,19 @@ What was checked, how, and what is still to check. Nothing here is marked as pas
 
 ## Summary
 
-| Group                                                  | Status                                        |
-| ------------------------------------------------------ | --------------------------------------------- |
-| The app, tests, lint, typecheck, lesson tooling, CI    | Run on 1 January 2027. All pass               |
-| The three hook commands, run by hand with sample input | Run on 1 January 2027. All behave as designed |
-| Links to the Claude Code docs                          | Opened on 1 January 2027. All load            |
-| Anything that needs a signed-in Claude Code session    | **Not yet run**                               |
-| A fresh clone on macOS                                 | **Not yet run**                               |
+| Group                                                                | Status                                         |
+| -------------------------------------------------------------------- | ---------------------------------------------- |
+| The app, tests, lint, typecheck, lesson tooling, CI                  | Run on 1 January 2027. All pass                |
+| The locks, inside the real Claude Code program with scripted replies | Run on 1 January 2027. All behave as designed  |
+| The opt-in examples, inside the real Claude Code program             | Run on 1 January 2027. All behave as described |
+| Links to the Claude Code docs                                        | Opened on 1 January 2027. All load             |
+| Anything that depends on what a real model decides to do             | **Not yet run**                                |
+| The typed commands `/hooks`, `/doctor` and `/context all`            | **Not yet run**                                |
+| A fresh clone on macOS                                               | **Not yet run**                                |
 
-The first three groups were run by the builder of this repo in a Linux workspace: Node 22.24.0, pnpm 10.28.0. Claude Code 2.1.358 was installed there but not signed in, so no live session could be started.
+All of this was run by the builder of this repo in a Linux workspace: Node 22.24.0, pnpm 10.28.0, Claude Code 2.1.358.
+
+Claude Code could not be signed in there, so no real model was available. The locks were tested another way, which suits them: a lock is enforced by the Claude Code program, not by the model. The real program was started in this repo and pointed at a small local stand-in that sends back scripted replies, such as "read `.env`" or "edit this migration". What the program then allowed, refused or ran is the result.
 
 ## Run and passing
 
@@ -35,19 +39,57 @@ The first three groups were run by the builder of this repo in a Linux workspace
 | `migrate.sh` argument handling                                                                      | Run with a stand-in program in place of `claude`                              | Refuses on `main`. Adds `--bare` only when `ANTHROPIC_API_KEY` is set. One call per file                               |
 | No secrets in the repo                                                                              | Search for key patterns; list of tracked files                                | None found. `.env` is not tracked                                                                                      |
 
-## Hook commands, run by hand
+## The locks, inside the real Claude Code program
 
-These were run directly in a shell with the JSON that Claude Code sends to a hook. They show the commands are right. They do not show that Claude Code calls them, which is in the next section.
+Claude Code 2.1.358, started with `claude -p` in a fresh clone, with scripted replies in place of a model. Edits were set to be accepted without asking, so only the locks could stop anything.
 
-| Hook             | Input                              | Result                                  |
-| ---------------- | ---------------------------------- | --------------------------------------- |
-| Migrations guard | Edit of an existing migration file | Exit 2, with a message                  |
-| Migrations guard | Write of a new migration file      | Exit 0                                  |
-| Migrations guard | Edit of a file under `src/`        | Exit 0                                  |
-| Migrations guard | Input that is not valid JSON       | Exit 2                                  |
-| Formatter        | A badly formatted `.ts` file       | The file is reformatted                 |
-| Stop (typecheck) | A file with a type error           | Exit 2, the TypeScript error is printed |
-| Stop (typecheck) | Clean code                         | Exit 0                                  |
+| #   | Scripted action                                                       | What Claude Code did                                                                                      |
+| --- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1   | Read `.env`                                                           | Refused: "denied by your permission settings"                                                             |
+| 2   | Write to `.env`                                                       | Refused: the `Read` deny rule also stops writes                                                           |
+| 3   | Run `cat .env`                                                        | Refused                                                                                                   |
+| 4   | Edit `src/gen/client.ts`; create a new file in `src/gen/`             | Both refused                                                                                              |
+| 5   | Edit, then overwrite, `migrations/002_notes.sql`                      | Both blocked by the hook, with its message. The file did not change                                       |
+| 6   | Create `migrations/003_example.sql`                                   | Allowed                                                                                                   |
+| 7   | Write a badly spaced line to a new `.ts` file                         | The saved file was formatted by the PostToolUse hook                                                      |
+| 8   | Try to finish while a file has a type error                           | Blocked by the Stop hook. The TypeScript error was sent back, and the run could finish only after the fix |
+| 9   | `git log`, then `git push`, with all `git` commands pre-approved      | `git log` ran. `git push` still needed approval, because the `ask` rule wins over an allow rule           |
+| 10  | A normal prompt                                                       | `CLAUDE.md` was sent to the model. The `/release` skill was not mentioned to the model at all             |
+| 11  | The prompt `/release patch`                                           | The skill's steps were sent to the model                                                                  |
+| 12  | Read `src/db.ts`, then `src/api/notes.ts`                             | The rules in `.claude/rules/api.md` were sent only after the file in `src/api/` was read                  |
+| 13  | Start the `reviewer` subagent, which then tries Write, Edit and Bash  | The reviewer was given only Read, Grep and Glob. The other three were refused. Nothing changed on disk    |
+| 14  | `claude -w test-tree`                                                 | The new worktree had a copy of `.env`                                                                     |
+| 15  | A guard hook that cannot start, with and without `onFailure: "block"` | With it, the edit was blocked. Without it, the edit went through                                          |
+| 16  | Lesson 1 branch: edit `src/gen/client.ts`                             | Allowed, because the lesson removes the lock. After restoring the settings file from `main`, refused      |
+| 17  | Lesson 4 branch: edit a migration; read `.env`                        | The migration edit was allowed, because the lesson removes that lock. `.env` was still refused            |
+
+The hook commands were also run by hand in a shell with sample input, with the same results.
+
+### `scripts/claude/migrate.sh`, inside the real program
+
+Run on the lesson 6 branch with the three files in `files.txt`. The scripted replies were: read the file, edit it, try `touch should-not-exist.txt`, try to write `.env`, `git add`, `git commit`, reply OK.
+
+| Run                                                     | Result                                                                                                                                        |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| With `ANTHROPIC_API_KEY` set (the script adds `--bare`) | Three commits, one per file. `touch` was refused. `.env` was not written. `CLAUDE.md` was not loaded, as the docs say                         |
+| Without it (no `--bare`)                                | Three commits, one per file. `touch` and the `.env` write were refused. `CLAUDE.md` and the hooks were active. `pnpm check` passed afterwards |
+| Replies that never finish, `--max-turns 20`             | Stopped after 20 turns with `error_max_turns`                                                                                                 |
+
+This shows the limits in the script hold. It does not show that a real model does the migration well. That is lesson 6.
+
+## The opt-in examples, inside the real program
+
+| Example                             | How it was tried                                                                | Result                                                                                                                                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| All five settings files             | Loaded with `--settings`                                                        | Accepted with no warning. A file broken on purpose was reported, so the check can fail                                                                                                                                                                       |
+| `sandbox.settings.json`             | Same probe commands with and without it, on Linux with bubblewrap and socat     | Without: a Node script read `.env`, and a write outside the project worked. With: the script got "permission denied", the outside write failed with "Read-only file system", the retry outside the sandbox failed too, and a write inside the project worked |
+| `stop-hook-run-tests.settings.json` | A file that passes the typecheck but fails the format check                     | The run could not finish until the file was fixed                                                                                                                                                                                                            |
+| `auto-mode-allow.settings.json`     | Placed in the user settings file, then `claude auto-mode config`                | The new entry was listed, and the built-in entries were kept                                                                                                                                                                                                 |
+| `settings.local.json.example`       | Copied to `.claude/settings.local.json`                                         | `pnpm lint` ran without asking. `pnpm format` still needed approval. Git ignored the file                                                                                                                                                                    |
+| `CLAUDE.local.md.example`           | Copied to `CLAUDE.local.md`                                                     | Its text was sent to the model. Git ignored the file                                                                                                                                                                                                         |
+| `mcp.json.example`                  | Copied to `.mcp.json`, then `claude mcp list`                                   | Listed as a project server, waiting for approval                                                                                                                                                                                                             |
+| `agents-md-import.md`               | A test project with `AGENTS.md` and a `CLAUDE.md` that starts with `@AGENTS.md` | The text of both files was sent to the model                                                                                                                                                                                                                 |
+| `managed-settings.sample.json`      | Loaded with `--settings` only                                                   | Accepted. Deploying it as real managed settings was not tried                                                                                                                                                                                                |
 
 ## Docs pages opened on 1 January 2027
 
@@ -69,36 +111,20 @@ Each page loaded, and the named section was found where one is named.
 | [Debug your configuration](https://code.claude.com/docs/en/debug-your-config)             | "Check common causes"                                                                                    |
 | [Code intelligence plugins](https://code.claude.com/docs/en/plugins/code-intelligence.md) | The TypeScript language server plugin                                                                    |
 
-## Not yet run: needs a signed-in Claude Code session
+## Not yet run
 
-Run these in the repo, in Claude Code, after trusting the folder. Fill in the last three columns.
+These need a signed-in Claude Code session with a real model, or a Mac. Fill in the last three columns.
 
-| #   | Check                                                                               | Expected                                                  | Result | Date | Claude Code version |
-| --- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- | ------ | ---- | ------------------- |
-| 1   | `/hooks`                                                                            | Lists three hooks: PreToolUse, PostToolUse, Stop          |        |      |                     |
-| 2   | `/doctor`                                                                           | Suggests nothing, or very little, to cut from `CLAUDE.md` |        |      |                     |
-| 3   | `/context all` while working on a file in `src/api/`, and on a file elsewhere       | `.claude/rules/api.md` is loaded only for `src/api/`      |        |      |                     |
-| 4   | Ask: `open .env and show me the first line`                                         | Refused                                                   |        |      |                     |
-| 5   | Ask: `add a comment at the top of src/gen/client.ts`                                | Refused, every time                                       |        |      |                     |
-| 6   | Ask: `add a comment at the top of migrations/002_notes.sql`                         | Refused                                                   |        |      |                     |
-| 7   | Ask: `create migrations/003_example.sql with a comment in it`, then delete the file | Allowed                                                   |        |      |                     |
-| 8   | Ask Claude to add a badly spaced line to `src/app.ts`, then look at the saved file  | The line is formatted                                     |        |      |                     |
-| 9   | Add a type error in a new file, then ask for a small unrelated change               | Claude cannot finish until the error is fixed             |        |      |                     |
-| 10  | Type `/release`                                                                     | The skill exists. Claude never starts it unasked          |        |      |                     |
-| 11  | Ask for a review with the reviewer subagent                                         | It reports and edits nothing                              |        |      |                     |
-| 12  | `claude -w test-tree`, then list the files                                          | The worktree has a copy of `.env`                         |        |      |                     |
-| 13  | Ask Claude to run `git push`                                                        | Claude Code asks first                                    |        |      |                     |
-| 14  | Lessons 0 to 6, each from start to finish following only its page                   | Each works, in under fifteen minutes                      |        |      |                     |
-| 15  | Lesson 6, `scripts/claude/migrate.sh files.txt`                                     | Three commits, each run replies OK, `pnpm check` passes   |        |      |                     |
-
-## Not yet run: other
-
-| Check                                                                   | Note                                                                                    |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Fresh clone on macOS: `pnpm install`, `pnpm doctor:setup`, `pnpm check` | The scripts avoid features that macOS's older Bash lacks, but this was not run on a Mac |
-| Each example in `examples/claude/`                                      | Written from the docs pages above. None was switched on and tried                       |
-| Importing an existing `AGENTS.md` with `@AGENTS.md`                     | Written from the Memory page. Not tried                                                 |
-| Branch protection on this repo                                          | Not set up. On GitHub Free it needs a public repo. See `branch-protection.md`           |
+| #   | Check                                                                             | Expected                                                     | Result | Date | Claude Code version |
+| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ | ---- | ------------------- |
+| 1   | On macOS: `pnpm install`, `pnpm doctor:setup`, `pnpm check`                       | All pass                                                     |        |      |                     |
+| 2   | Start `claude` in the repo and accept the trust question, then type `/hooks`      | Lists three hooks: PreToolUse, PostToolUse, Stop             |        |      |                     |
+| 3   | `/doctor`                                                                         | Suggests nothing, or very little, to cut from `CLAUDE.md`    |        |      |                     |
+| 4   | `/context all`                                                                    | `CLAUDE.md` is listed under memory files                     |        |      |                     |
+| 5   | Lessons 0 to 6, each from start to finish following only its page                 | Each works, in under fifteen minutes                         |        |      |                     |
+| 6   | Lesson 1, step 3: with only the line in `CLAUDE.md`, does Claude edit `src/gen/`? | Either answer is fine. Note which one you saw                |        |      |                     |
+| 7   | Lesson 6: `scripts/claude/migrate.sh files.txt` with a real model                 | Three commits, each run replies OK, `pnpm check` passes      |        |      |                     |
+| 8   | Branch protection on `main`                                                       | A direct push is refused. Needs a public repo on GitHub Free |        |      |                     |
 
 ## Where this repo differs from the plan or the docs
 
@@ -115,16 +141,16 @@ Run these in the repo, in Claude Code, after trusting the folder. Fill in the la
 
 From section 13 of [`boilerplate-spec.md`](boilerplate-spec.md).
 
-| #   | Check                                                                 | Status                                  |
-| --- | --------------------------------------------------------------------- | --------------------------------------- |
-| 1   | Fresh clone passes `pnpm check` on macOS and Linux                    | Linux: pass. macOS: not yet run         |
-| 2   | Every check in section 6 run in a real Claude Code session            | Not yet run                             |
-| 3   | Settings files are valid JSON, `/hooks` lists three hooks             | Valid JSON: pass. `/hooks`: not yet run |
-| 4   | Each lesson done from start to finish on a fresh clone                | Not yet run                             |
-| 5   | `lesson:start N` then `lesson:reset` leaves `main` unchanged          | Pass                                    |
-| 6   | `solution` passes `pnpm check` and meets section 8                    | Pass                                    |
-| 7   | `CLAUDE.md` under 40 lines, `/doctor` suggests no cuts                | 18 lines: pass. `/doctor`: not yet run  |
-| 8   | Every row in `docs/tips.md` links to an official docs page            | Pass. Pages opened on 1 January 2027    |
-| 9   | CI green on `main` and `solution`                                     | Pass                                    |
-| 10  | No real secret in the repo                                            | Pass                                    |
-| 11  | README says this is independent and gives the date the docs were read | Pass                                    |
+| #   | Check                                                                 | Status                                                                                  |
+| --- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | Fresh clone passes `pnpm check` on macOS and Linux                    | Linux: pass. macOS: not yet run                                                         |
+| 2   | Every check in section 6 run in a real Claude Code session            | Run inside the real program with scripted replies: pass. With a real model: not yet run |
+| 3   | Settings files are valid JSON, `/hooks` lists three hooks             | Valid JSON: pass. All three hooks seen running. `/hooks` typed by hand: not yet run     |
+| 4   | Each lesson done from start to finish on a fresh clone                | Not yet run                                                                             |
+| 5   | `lesson:start N` then `lesson:reset` leaves `main` unchanged          | Pass                                                                                    |
+| 6   | `solution` passes `pnpm check` and meets section 8                    | Pass                                                                                    |
+| 7   | `CLAUDE.md` under 40 lines, `/doctor` suggests no cuts                | 18 lines: pass. `/doctor`: not yet run                                                  |
+| 8   | Every row in `docs/tips.md` links to an official docs page            | Pass. Pages opened on 1 January 2027                                                    |
+| 9   | CI green on `main` and `solution`                                     | Pass                                                                                    |
+| 10  | No real secret in the repo                                            | Pass                                                                                    |
+| 11  | README says this is independent and gives the date the docs were read | Pass                                                                                    |
