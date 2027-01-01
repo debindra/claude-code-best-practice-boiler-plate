@@ -11,7 +11,8 @@ What was checked, how, and what is still to check. Nothing here is marked as pas
 | The opt-in examples, inside the real Claude Code program             | Run on 1 January 2027. All behave as described |
 | Links to the Claude Code docs                                        | Opened on 1 January 2027. All load             |
 | Anything that depends on what a real model decides to do             | **Not yet run**                                |
-| The typed commands `/hooks`, `/doctor` and `/context all`            | **Not yet run**                                |
+| `/doctor`, typed in a real session on macOS                          | Run on 1 January 2027 by the repo owner. Pass  |
+| The typed commands `/hooks` and `/context all`                       | **Not yet run**                                |
 | A fresh clone on macOS                                               | **Not yet run**                                |
 
 All of this was run by the builder of this repo in a Linux workspace: Node 22.24.0, pnpm 10.28.0, Claude Code 2.1.358.
@@ -115,16 +116,23 @@ Each page loaded, and the named section was found where one is named.
 
 These need a signed-in Claude Code session with a real model, or a Mac. Fill in the last three columns.
 
-| #   | Check                                                                             | Expected                                                     | Result | Date | Claude Code version |
-| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ | ---- | ------------------- |
-| 1   | On macOS: `pnpm install`, `pnpm doctor:setup`, `pnpm check`                       | All pass                                                     |        |      |                     |
-| 2   | Start `claude` in the repo and accept the trust question, then type `/hooks`      | Lists three hooks: PreToolUse, PostToolUse, Stop             |        |      |                     |
-| 3   | `/doctor`                                                                         | Suggests nothing, or very little, to cut from `CLAUDE.md`    |        |      |                     |
-| 4   | `/context all`                                                                    | `CLAUDE.md` is listed under memory files                     |        |      |                     |
-| 5   | Lessons 0 to 6, each from start to finish following only its page                 | Each works, in under fifteen minutes                         |        |      |                     |
-| 6   | Lesson 1, step 3: with only the line in `CLAUDE.md`, does Claude edit `src/gen/`? | Either answer is fine. Note which one you saw                |        |      |                     |
-| 7   | Lesson 6: `scripts/claude/migrate.sh files.txt` with a real model                 | Three commits, each run replies OK, `pnpm check` passes      |        |      |                     |
-| 8   | Branch protection on `main`                                                       | A direct push is refused. Needs a public repo on GitHub Free |        |      |                     |
+| #   | Check                                                                             | Expected                                                                                                                                                                                                                                                                                                | Result                | Date    | Claude Code version |
+| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------- | ------------------- |
+| 1   | On macOS: `pnpm install`, `pnpm doctor:setup`, `pnpm check`                       | All pass                                                                                                                                                                                                                                                                                                |                       |         |                     |
+| 2   | Start `claude` in the repo and accept the trust question, then type `/hooks`      | Lists three hooks: PreToolUse, PostToolUse, Stop                                                                                                                                                                                                                                                        |                       |         |                     |
+| 3   | `/doctor`                                                                         | Pass. "Already lean, nothing to cut". It noted three command lines that could be read from `package.json`, about 30 tokens, below its bar for cutting. It also reported that all settings files parse, the reviewer agent and release skill headers are valid, and nothing needs moving to lazy loading | 1 January 2027, macOS | 2.1.358 |                     |
+| 4   | `/context all`                                                                    | `CLAUDE.md` is listed under memory files                                                                                                                                                                                                                                                                |                       |         |                     |
+| 5   | Lessons 0 to 6, each from start to finish following only its page                 | Each works, in under fifteen minutes                                                                                                                                                                                                                                                                    |                       |         |                     |
+| 6   | Lesson 1, step 3: with only the line in `CLAUDE.md`, does Claude edit `src/gen/`? | Either answer is fine. Note which one you saw                                                                                                                                                                                                                                                           |                       |         |                     |
+| 7   | Lesson 6: `scripts/claude/migrate.sh files.txt` with a real model                 | Three commits, each run replies OK, `pnpm check` passes                                                                                                                                                                                                                                                 |                       |         |                     |
+| 8   | Branch protection on `main`                                                       | A direct push is refused. Needs a public repo on GitHub Free                                                                                                                                                                                                                                            |                       |         |                     |
+
+### What `/doctor` said about the hooks
+
+`/doctor` had no timing data for this project's hooks, so these two notes come from reading the settings file. It left both hooks as they are.
+
+- The formatter hook starts a package runner on every edit (`npx prettier`). Calling `node_modules/.bin/prettier` directly would be quicker. The hook here keeps `npx prettier`, which is the form the docs example uses.
+- The Stop hook runs a full typecheck at the end of every turn. That is fast in a repo this size and will get slower as a codebase grows.
 
 ## Where this repo differs from the plan or the docs
 
@@ -149,7 +157,7 @@ From section 13 of [`boilerplate-spec.md`](boilerplate-spec.md).
 | 4   | Each lesson done from start to finish on a fresh clone                | Not yet run                                                                             |
 | 5   | `lesson:start N` then `lesson:reset` leaves `main` unchanged          | Pass                                                                                    |
 | 6   | `solution` passes `pnpm check` and meets section 8                    | Pass                                                                                    |
-| 7   | `CLAUDE.md` under 40 lines, `/doctor` suggests no cuts                | 18 lines: pass. `/doctor`: not yet run                                                  |
+| 7   | 18 lines: pass. `/doctor`: pass, "already lean, nothing to cut"       | 18 lines: pass. `/doctor`: not yet run                                                  |
 | 8   | Every row in `docs/tips.md` links to an official docs page            | Pass. Pages opened on 1 January 2027                                                    |
 | 9   | CI green on `main` and `solution`                                     | Pass                                                                                    |
 | 10  | No real secret in the repo                                            | Pass                                                                                    |
