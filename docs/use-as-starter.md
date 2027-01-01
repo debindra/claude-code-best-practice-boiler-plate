@@ -30,7 +30,7 @@ Then, in `package.json`, delete the two scripts `lesson:start` and `lesson:reset
 | -------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `src/api/notes.ts`, `src/legacy/`      | Never. They are examples      | Remove their routes from `src/app.ts` and `openapi.yaml`, run `pnpm gen`, and remove the `src/legacy/` line from `CLAUDE.md` |
 | `src/auth/`, login and refresh         | You want token sign-in        | Remove `src/middleware/requireAuth.ts` and the auth routes                                                                   |
-| `migrations/`                          | You use SQL migrations        | Remove `Edit(./migrations/**)`, the PreToolUse hook and `.claude/hooks/protect-migrations.sh`, and their line in `CLAUDE.md` |
+| `migrations/`                          | You use SQL migrations        | Remove the PreToolUse hook and `.claude/hooks/protect-migrations.sh`, and their line in `CLAUDE.md`                          |
 | `src/gen/`, `openapi.yaml`, `pnpm gen` | You generate code from a spec | Remove `Edit(./src/gen/**)`, the `pnpm gen` lines in `CLAUDE.md`, and `tests/openapi.test.ts`                                |
 | `SEED_DEMO_USER` in `.env.example`     | Never in production           | Remove the `seedDemoUser` line in `src/index.ts` and the function in `src/auth/users.ts`                                     |
 

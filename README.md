@@ -33,19 +33,19 @@ A line in `CLAUDE.md` is a sign: Claude reads it and decides. A hook or a deny r
 
 ### On by default
 
-| File                                  | What it does                                                                                | Video |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- | ----- |
-| `CLAUDE.md`                           | 18 lines: commands, conventions Claude would get wrong, gotchas. No folder tour             | 1:53  |
-| `.claude/rules/api.md`                | Rules that load only when Claude works in `src/api/`                                        | 1:53  |
-| `.claude/settings.json`, `deny`       | Locks: Claude cannot read `.env` or `secrets/`, and cannot edit `src/gen/` or `migrations/` | 0:44  |
-| `.claude/settings.json`, `ask`        | Claude asks before `git push`                                                               | 5:35  |
-| `.claude/settings.json`, PostToolUse  | Runs Prettier on every file Claude edits                                                    | 5:35  |
-| `.claude/settings.json`, PreToolUse   | Blocks changes to an existing migration. If the hook itself fails, the edit is blocked too  | 5:35  |
-| `.claude/hooks/protect-migrations.sh` | The script behind that hook. A new migration file is allowed                                | 5:35  |
-| `.claude/settings.json`, Stop         | Claude cannot finish while `pnpm tsc --noEmit` fails                                        | 3:57  |
-| `.claude/skills/release/SKILL.md`     | The `/release` steps. Only you can start it                                                 | 1:53  |
-| `.claude/agents/reviewer.md`          | A reviewer that can read and search but cannot edit                                         | 7:00  |
-| `.worktreeinclude`                    | Copies `.env` into new worktrees                                                            | 8:45  |
+| File                                  | What it does                                                                               | Video |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ | ----- |
+| `CLAUDE.md`                           | 18 lines: commands, conventions Claude would get wrong, gotchas. No folder tour            | 1:53  |
+| `.claude/rules/api.md`                | Rules that load only when Claude works in `src/api/`                                       | 1:53  |
+| `.claude/settings.json`, `deny`       | Locks: Claude cannot read `.env` or `secrets/`, and cannot edit `src/gen/`                 | 0:44  |
+| `.claude/settings.json`, `ask`        | Claude asks before `git push`                                                              | 5:35  |
+| `.claude/settings.json`, PostToolUse  | Runs Prettier on every file Claude edits                                                   | 5:35  |
+| `.claude/settings.json`, PreToolUse   | Blocks changes to an existing migration. If the hook itself fails, the edit is blocked too | 5:35  |
+| `.claude/hooks/protect-migrations.sh` | The script behind that hook. A new migration file is allowed                               | 5:35  |
+| `.claude/settings.json`, Stop         | Claude cannot finish while `pnpm tsc --noEmit` fails                                       | 3:57  |
+| `.claude/skills/release/SKILL.md`     | The `/release` steps. Only you can start it                                                | 1:53  |
+| `.claude/agents/reviewer.md`          | A reviewer that can read and search but cannot edit                                        | 7:00  |
+| `.worktreeinclude`                    | Copies `.env` into new worktrees                                                           | 8:45  |
 
 ### Opt-in
 

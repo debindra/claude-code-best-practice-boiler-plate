@@ -12,9 +12,15 @@ const hasJq = spawnSync('jq', ['--version']).status === 0;
 
 test('settings.json has the deny rules and the three hooks', () => {
   expect(settings.permissions.deny).toEqual(
-    expect.arrayContaining(['Read(./.env)', 'Edit(./src/gen/**)', 'Edit(./migrations/**)']),
+    expect.arrayContaining(['Read(./.env)', 'Edit(./src/gen/**)']),
   );
   expect(Object.keys(settings.hooks).sort()).toEqual(['PostToolUse', 'PreToolUse', 'Stop']);
+});
+
+test('migrations are locked by the hook, not by a deny rule', () => {
+  // An Edit deny rule applies to every tool that edits files, so it would also stop
+  // Claude from adding a new migration file. The hook allows new files.
+  expect(settings.permissions.deny.filter((rule) => rule.includes('migrations'))).toEqual([]);
 });
 
 test('CLAUDE.md stays short', () => {
