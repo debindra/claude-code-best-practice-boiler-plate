@@ -8,7 +8,7 @@ A small TypeScript API, set up so that each practice from the video "7 Claude Co
 
 This is an independent project. It is not an official Anthropic repo. It follows the [Claude Code best-practices page](https://code.claude.com/docs/en/best-practices.md) and the other docs pages linked here, as read on 1 January 2027.
 
-**Status:** the app, the lesson tooling and CI pass. Every lock and every opt-in example has been tried inside the real Claude Code program (version 2.1.358) with scripted replies in place of a model. `/doctor` in a real session reports `CLAUDE.md` as already lean. What has not been run yet: the lessons with a real model, two typed commands, and the test suite on macOS. The full record is in [`docs/verification.md`](docs/verification.md).
+**Status:** the app, the lesson tooling and CI pass. Every lock and every opt-in example has been tried inside the real Claude Code program (version 2.1.358) with scripted replies in place of a model. In a real session, `/doctor` reports `CLAUDE.md` as already lean and `/context all` shows it as the only memory file, at about 300 tokens. What has not been run yet: the lessons with a real model, the `/hooks` command, and the test suite on macOS. The full record is in [`docs/verification.md`](docs/verification.md).
 
 The video link will be added here when the video is published.
 
