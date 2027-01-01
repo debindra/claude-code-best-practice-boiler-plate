@@ -1,6 +1,6 @@
 # Video map
 
-Each chapter of "7 Claude Code Habits to Stop in 2027 (and What Works Now)", next to the files and the lesson that go with it.
+Each chapter of [7 Claude Code Habits to Stop in 2027 (and What Works Now)](https://youtu.be/8QEYtZWcr1I), next to the files and the lesson that go with it.
 
 | Time  | Chapter                          | Old habit                               | What works now                                                        | Files here                                                                                                                     | Lesson                                                    |
 | ----- | -------------------------------- | --------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |

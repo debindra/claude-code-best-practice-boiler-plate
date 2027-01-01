@@ -10,7 +10,7 @@ This is an independent project. It is not an official Anthropic repo. It follows
 
 **Status:** the app, the lesson tooling and CI pass. Every lock and every opt-in example has been tried inside the real Claude Code program (version 2.1.358) with scripted replies in place of a model. In a real session, `/doctor` reports `CLAUDE.md` as already lean and `/context all` shows it as the only memory file, at about 300 tokens. What has not been run yet: the lessons with a real model, the `/hooks` command, and the test suite on macOS. The full record is in [`docs/verification.md`](docs/verification.md).
 
-The video link will be added here when the video is published.
+**Watch the video:** [7 Claude Code Habits to Stop in 2027 (and What Works Now)](https://youtu.be/8QEYtZWcr1I), on the Not Magic Just Logic channel.
 
 ## Quick start
 
