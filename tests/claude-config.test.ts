@@ -1,6 +1,6 @@
 // Checks the Claude Code files that can be checked without starting Claude Code.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -44,5 +44,13 @@ describe.skipIf(!hasJq)('the migrations hook', () => {
 test('the hook script and migrate.sh are executable', () => {
   for (const file of ['.claude/hooks/protect-migrations.sh', 'scripts/claude/migrate.sh']) {
     expect(() => execFileSync('test', ['-x', file])).not.toThrow();
+  }
+});
+
+test('every JSON example in examples/claude parses', () => {
+  const files = readdirSync('examples/claude').filter((f) => f.includes('json'));
+  expect(files.length).toBeGreaterThan(4);
+  for (const file of files) {
+    expect(() => JSON.parse(readFileSync(`examples/claude/${file}`, 'utf8')), file).not.toThrow();
   }
 });
