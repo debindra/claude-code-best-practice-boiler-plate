@@ -1,0 +1,41 @@
+{
+  "name": "claude-code-best-practice-boiler-plate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small TypeScript API set up to show Claude Code best practices in real files.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "tsx watch --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/index.ts",
+    "start": "tsx --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/index.ts",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning vitest run",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "gen": "tsx scripts/gen.ts",
+    "check": "tsc --noEmit && pnpm lint && pnpm test",
+    "doctor:setup": "node scripts/doctor-setup.mjs",
+    "lesson:start": "node scripts/lesson.mjs start",
+    "lesson:reset": "node scripts/lesson.mjs reset"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.7",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}

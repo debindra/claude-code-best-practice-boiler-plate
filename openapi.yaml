@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info:
+  title: Notes API
+  version: 0.1.0
+  description: The small demo API in this boilerplate. Every route must be listed here.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Says whether the API is up. Never needs a sign-in.
+      responses:
+        '200': { description: The API is up. }
+  /v1/login:
+    post:
+      operationId: login
+      summary: Swaps an email and password for a session token and a refresh token.
+      responses:
+        '200': { description: Signed in. }
+        '400': { description: The body did not fit the schema. }
+        '401': { description: Wrong email or password. }
+  /v1/refresh:
+    post:
+      operationId: refresh
+      summary: Swaps a refresh token for a new session. Works after the session has timed out.
+      responses:
+        '200': { description: A new session. }
+        '400': { description: The body did not fit the schema. }
+        '401': { description: The refresh token is unknown or has expired. }
+  /v1/notes:
+    get:
+      operationId: listNotes
+      summary: Lists the signed-in user's notes.
+      responses:
+        '200': { description: The notes. }
+        '401': { description: Not signed in. }
+    post:
+      operationId: createNote
+      summary: Creates a note for the signed-in user.
+      responses:
+        '201': { description: The new note. }
+        '400': { description: The body did not fit the schema. }
+        '401': { description: Not signed in. }
+  /notes:
+    get:
+      operationId: legacyListNotes
+      deprecated: true
+      summary: Old route kept for old clients. Use /v1/notes.
+      responses:
+        '200': { description: A bare array of notes. }
+        '401': { description: Not signed in. }
