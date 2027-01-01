@@ -4,9 +4,13 @@ import { cpSync, existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { expect, test } from 'vitest';
+import { expect, test as vitestTest } from 'vitest';
 // @ts-expect-error plain JavaScript module without types
 import { helpers, lessonDir } from '../scripts/lesson.mjs';
+
+// On a lesson branch the setup has already been applied, so there is nothing to check.
+const branch = execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim();
+const test = vitestTest.skipIf(branch.startsWith('lesson-'));
 
 function copyOfRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), 'lesson-'));

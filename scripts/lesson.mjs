@@ -72,6 +72,21 @@ async function start(n, from) {
     setup(helpers('.'));
     if (git('status', '--porcelain')) {
       git('add', '-A');
+      // Keep the changed files in the project's code style, so `pnpm check` still passes.
+      const changed = git('diff', '--cached', '--name-only', '--diff-filter=AM')
+        .split('\n')
+        .filter(Boolean);
+      if (changed.length) {
+        execFileSync('npx', [
+          'prettier',
+          '--write',
+          '--ignore-unknown',
+          '--log-level',
+          'silent',
+          ...changed,
+        ]);
+        git('add', '-A');
+      }
       git(
         '-c',
         'user.name=Lesson setup',
