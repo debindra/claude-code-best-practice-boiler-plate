@@ -1,0 +1,48 @@
+// Checks the Claude Code files that can be checked without starting Claude Code.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const settings = JSON.parse(readFileSync('.claude/settings.json', 'utf8')) as {
+  permissions: { deny: string[] };
+  hooks: Record<string, unknown[]>;
+};
+const hasJq = spawnSync('jq', ['--version']).status === 0;
+
+test('settings.json has the deny rules and the three hooks', () => {
+  expect(settings.permissions.deny).toEqual(
+    expect.arrayContaining(['Read(./.env)', 'Edit(./src/gen/**)', 'Edit(./migrations/**)']),
+  );
+  expect(Object.keys(settings.hooks).sort()).toEqual(['PostToolUse', 'PreToolUse', 'Stop']);
+});
+
+test('CLAUDE.md stays short', () => {
+  expect(readFileSync('CLAUDE.md', 'utf8').split('\n').length).toBeLessThan(40);
+});
+
+describe.skipIf(!hasJq)('the migrations hook', () => {
+  const run = (filePath: string) =>
+    spawnSync('.claude/hooks/protect-migrations.sh', {
+      input: JSON.stringify({ tool_input: { file_path: resolve(filePath) } }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: process.cwd() },
+    }).status;
+
+  test('blocks a migration that already exists', () => {
+    expect(run('migrations/002_notes.sql')).toBe(2);
+  });
+  test('allows a new migration file and ordinary source files', () => {
+    expect(run('migrations/999_new.sql')).toBe(0);
+    expect(run('src/app.ts')).toBe(0);
+  });
+  test('blocks when it cannot read its input', () => {
+    const result = spawnSync('.claude/hooks/protect-migrations.sh', { input: 'not json' });
+    expect(result.status).toBe(2);
+  });
+});
+
+test('the hook script and migrate.sh are executable', () => {
+  for (const file of ['.claude/hooks/protect-migrations.sh', 'scripts/claude/migrate.sh']) {
+    expect(() => execFileSync('test', ['-x', file])).not.toThrow();
+  }
+});
