@@ -146,7 +146,6 @@ These need a signed-in Claude Code session with a real model, or a Mac. Fill in 
 | The database is SQLite through Node's built-in `node:sqlite`              | No extra install for learners. Node 22 marks it as experimental, and the warning is hidden                                                                                                             |
 | `migrations/` is locked by the hook only, with no deny rule               | `Edit` deny rules apply to every tool that edits files, so a deny rule on the folder would also stop Claude adding a new migration file. The hook blocks changes to existing files and allows new ones |
 | The formatter hook calls `node_modules/.bin/prettier`, not `npx prettier` | The docs example uses `npx`. The local program is faster, is always the pinned version, and cannot download a package on its own                                                                       |
-| The video link is missing from the README                                 | The video is not published yet                                                                                                                                                                         |
 
 ## The plan's finish checks
 
