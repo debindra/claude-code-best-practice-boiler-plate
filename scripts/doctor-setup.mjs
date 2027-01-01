@@ -42,6 +42,16 @@ report(
   run('claude --version'),
   'see https://code.claude.com/docs for install steps, then run `claude` once to sign in',
 );
+const claudeVersion = (run('claude --version') ?? '').match(/(\d+)\.(\d+)\.(\d+)/);
+if (claudeVersion) {
+  const [a, b, c] = claudeVersion.slice(1).map(Number);
+  if (a < 2 || (a === 2 && (b < 1 || (b === 1 && c < 295)))) {
+    console.log('note     Claude Code is older than 2.1.295. Run `claude update`.');
+    console.log(
+      '         The migrations hook uses `onFailure: "block"`, which needs 2.1.295 or newer.',
+    );
+  }
+}
 report(existsSync('node_modules'), 'Dependencies installed', null, 'run `pnpm install`');
 
 if (!existsSync('.env')) {

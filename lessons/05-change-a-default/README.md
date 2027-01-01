@@ -11,7 +11,7 @@ You need a rate limiter to review. Use your own from lesson 3, or the finished o
 ```bash
 pnpm lesson:start 5 --from lesson-3
 # or
-pnpm lesson:start 5 --from origin/solution
+pnpm lesson:start 5 --from solution
 ```
 
 ## Steps

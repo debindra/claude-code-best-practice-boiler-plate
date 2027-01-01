@@ -16,9 +16,19 @@ if [ "$(git branch --show-current)" = "main" ]; then
   exit 1
 fi
 
+# --bare starts faster and skips CLAUDE.md and hooks, but it does not use a Claude plan sign-in.
+# It needs an API key. So use it only when a key is set, and otherwise run with your normal sign-in.
+BARE=""
+if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
+  BARE="--bare"
+else
+  echo "No ANTHROPIC_API_KEY set, so running without --bare (uses your Claude sign-in and this project's hooks)." >&2
+fi
+
 for file in $(cat "$LIST"); do
   echo "== $file"
-  claude --bare -p "${PROMPT//\$file/$file}" \
+  # $BARE is left unquoted on purpose: when it is empty it must add no argument.
+  claude $BARE -p "${PROMPT//\$file/$file}" \
     --allowedTools "Read,Edit,Bash(git add *),Bash(git commit *)" \
     --permission-mode dontAsk \
     --max-turns 20

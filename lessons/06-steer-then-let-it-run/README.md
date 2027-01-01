@@ -44,7 +44,7 @@ This adds a small logger in `src/lib/logger.ts` and a `files.txt` that lists thr
    | What stops it?             | 20 turns per file                                 |
    | Who signs off?             | You, by reading the three commits                 |
 
-7. Run it:
+7. Run it. You are on the `lesson-6` branch, and the script refuses to run on `main`. Before you run anything unattended in a real project, protect `main` first: see [`docs/branch-protection.md`](../../docs/branch-protection.md).
 
    ```bash
    scripts/claude/migrate.sh files.txt
@@ -69,7 +69,8 @@ This adds a small logger in `src/lib/logger.ts` and a `files.txt` that lists thr
 
 ## If it did not work
 
-- `migrate.sh` says you are not signed in? The `--bare` flag may need an API key in `ANTHROPIC_API_KEY`. If you sign in with a Claude plan, delete `--bare` from `scripts/claude/migrate.sh` and run it again.
+- `migrate.sh` says you are not signed in? Run `claude` once and sign in, then run the script again. The script only adds `--bare` when `ANTHROPIC_API_KEY` is set, because `--bare` does not use a Claude plan sign-in.
+- `pnpm check` complains about formatting? Run `pnpm format`. With `--bare`, the formatter hook does not run.
 - A file came back FAIL? That is the reason to try three files first. Change the prompt, then run it again.
 - To remove the worktree afterwards: `git worktree list`, then `git worktree remove <path>`.
 

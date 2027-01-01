@@ -1,6 +1,7 @@
 // Lesson tooling.
 //   pnpm lesson:start 2                 start lesson 2 on a new branch called lesson-2
 //   pnpm lesson:start 3 --from lesson-2 start lesson 3 from your lesson 2 work
+//   pnpm lesson:start 5 --from solution start lesson 5 from the finished rate limiter
 //   pnpm lesson:reset                   go back to main (add --discard to drop unsaved changes)
 // A lesson never changes main. Its setup, such as a planted bug, lives only on the lesson branch.
 import { execFileSync } from 'node:child_process';
@@ -51,6 +52,36 @@ export function lessonDir(n, root = '.') {
   return name ? join('lessons', name) : null;
 }
 
+/** Finds the branch to start from: a local branch, then one already fetched, then one on GitHub. */
+function startPoint(from) {
+  const found = (ref) => {
+    try {
+      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const name = from.replace(/^origin\//, '');
+  if (found(from)) return from;
+  if (found(`origin/${name}`)) return `origin/${name}`;
+  try {
+    execFileSync(
+      'git',
+      ['fetch', '--quiet', 'origin', `+refs/heads/${name}:refs/remotes/origin/${name}`],
+      {
+        stdio: 'ignore',
+      },
+    );
+  } catch {
+    // Reported below.
+  }
+  if (found(`origin/${name}`)) return `origin/${name}`;
+  return fail(
+    `Cannot find a branch called ${name}, here or on GitHub. Run \`git branch -a\` to see the branches you have.`,
+  );
+}
+
 async function start(n, from) {
   const dir = lessonDir(n);
   if (!dir) fail(`There is no lesson ${n}. Lessons run from 0 to 6.`);
@@ -65,7 +96,7 @@ async function start(n, from) {
       `The branch ${branch} already exists. Continue there with \`git switch ${branch}\`, or delete it with \`git branch -D ${branch}\`.`,
     );
   }
-  git('switch', '-c', branch, from);
+  git('switch', '-c', branch, startPoint(from));
   const setupFile = join(dir, 'setup.mjs');
   if (existsSync(setupFile)) {
     const { default: setup } = await import(pathToFileURL(setupFile).href);
