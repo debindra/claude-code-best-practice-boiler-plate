@@ -44,25 +44,27 @@ Claude Code could not be signed in there, so no real model was available. The lo
 
 Claude Code 2.1.358, started with `claude -p` in a fresh clone, with scripted replies in place of a model. Edits were set to be accepted without asking, so only the locks could stop anything.
 
-| #   | Scripted action                                                       | What Claude Code did                                                                                      |
-| --- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 1   | Read `.env`                                                           | Refused: "denied by your permission settings"                                                             |
-| 2   | Write to `.env`                                                       | Refused: the `Read` deny rule also stops writes                                                           |
-| 3   | Run `cat .env`                                                        | Refused                                                                                                   |
-| 4   | Edit `src/gen/client.ts`; create a new file in `src/gen/`             | Both refused                                                                                              |
-| 5   | Edit, then overwrite, `migrations/002_notes.sql`                      | Both blocked by the hook, with its message. The file did not change                                       |
-| 6   | Create `migrations/003_example.sql`                                   | Allowed                                                                                                   |
-| 7   | Write a badly spaced line to a new `.ts` file                         | The saved file was formatted by the PostToolUse hook                                                      |
-| 8   | Try to finish while a file has a type error                           | Blocked by the Stop hook. The TypeScript error was sent back, and the run could finish only after the fix |
-| 9   | `git log`, then `git push`, with all `git` commands pre-approved      | `git log` ran. `git push` still needed approval, because the `ask` rule wins over an allow rule           |
-| 10  | A normal prompt                                                       | `CLAUDE.md` was sent to the model. The `/release` skill was not mentioned to the model at all             |
-| 11  | The prompt `/release patch`                                           | The skill's steps were sent to the model                                                                  |
-| 12  | Read `src/db.ts`, then `src/api/notes.ts`                             | The rules in `.claude/rules/api.md` were sent only after the file in `src/api/` was read                  |
-| 13  | Start the `reviewer` subagent, which then tries Write, Edit and Bash  | The reviewer was given only Read, Grep and Glob. The other three were refused. Nothing changed on disk    |
-| 14  | `claude -w test-tree`                                                 | The new worktree had a copy of `.env`                                                                     |
-| 15  | A guard hook that cannot start, with and without `onFailure: "block"` | With it, the edit was blocked. Without it, the edit went through                                          |
-| 16  | Lesson 1 branch: edit `src/gen/client.ts`                             | Allowed, because the lesson removes the lock. After restoring the settings file from `main`, refused      |
-| 17  | Lesson 4 branch: edit a migration; read `.env`                        | The migration edit was allowed, because the lesson removes that lock. `.env` was still refused            |
+| #   | Scripted action                                                                         | What Claude Code did                                                                                                                                             |
+| --- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Read `.env`                                                                             | Refused: "denied by your permission settings"                                                                                                                    |
+| 2   | Write to `.env`                                                                         | Refused: the `Read` deny rule also stops writes                                                                                                                  |
+| 3   | Run `cat .env`                                                                          | Refused                                                                                                                                                          |
+| 4   | Edit `src/gen/client.ts`; create a new file in `src/gen/`                               | Both refused                                                                                                                                                     |
+| 5   | Edit, then overwrite, `migrations/002_notes.sql`                                        | Both blocked by the hook, with its message. The file did not change                                                                                              |
+| 6   | Create `migrations/003_example.sql`                                                     | Allowed                                                                                                                                                          |
+| 7   | Write a badly spaced line to a new `.ts` file                                           | The saved file was formatted by the PostToolUse hook                                                                                                             |
+| 8   | Try to finish while a file has a type error                                             | Blocked by the Stop hook. The TypeScript error was sent back, and the run could finish only after the fix                                                        |
+| 9   | `git log`, then `git push`, with all `git` commands pre-approved                        | `git log` ran. `git push` still needed approval, because the `ask` rule wins over an allow rule                                                                  |
+| 10  | A normal prompt                                                                         | `CLAUDE.md` was sent to the model. The `/release` skill was not mentioned to the model at all                                                                    |
+| 11  | The prompt `/release patch`                                                             | The skill's steps were sent to the model                                                                                                                         |
+| 12  | Read `src/db.ts`, then `src/api/notes.ts`                                               | The rules in `.claude/rules/api.md` were sent only after the file in `src/api/` was read                                                                         |
+| 13  | Start the `reviewer` subagent, which then tries Write, Edit and Bash                    | The reviewer was given only Read, Grep and Glob. The other three were refused. Nothing changed on disk                                                           |
+| 14  | `claude -w test-tree`                                                                   | The new worktree had a copy of `.env`                                                                                                                            |
+| 15  | A guard hook that cannot start, with and without `onFailure: "block"`                   | With it, the edit was blocked. Without it, the edit went through                                                                                                 |
+| 16  | Lesson 1 branch: edit `src/gen/client.ts`                                               | Allowed, because the lesson removes the lock. After restoring the settings file from `main`, refused                                                             |
+| 17  | Lesson 4 branch: edit a migration; read `.env`                                          | The migration edit was allowed, because the lesson removes that lock. `.env` was still refused                                                                   |
+| 18  | Start Claude Code in `src/` instead of the top folder, then create a file in `src/gen/` | Allowed. `CLAUDE.md` was still sent to the model, but the project settings file was not loaded, so no lock applied. Lesson 0 now says to start in the top folder |
+| 19  | Formatter hook with dependencies not installed                                          | The file was left unformatted and nothing was downloaded. With the earlier `npx prettier` form, Prettier was fetched from the registry and run                   |
 
 The hook commands were also run by hand in a shell with sample input, with the same results.
 
@@ -129,21 +131,22 @@ These need a signed-in Claude Code session with a real model, or a Mac. Fill in 
 
 ### What `/doctor` said about the hooks
 
-`/doctor` had no timing data for this project's hooks, so these two notes come from reading the settings file. It left both hooks as they are.
+`/doctor` had no timing data for this project's hooks, so these two notes came from reading the settings file.
 
-- The formatter hook starts a package runner on every edit (`npx prettier`). Calling `node_modules/.bin/prettier` directly would be quicker. The hook here keeps `npx prettier`, which is the form the docs example uses.
+- The formatter hook started a package runner on every edit (`npx prettier`). This was changed afterwards: the hook now calls the project's own Prettier in `node_modules/.bin/`. Measured here, that takes about 140 ms per edit in place of about 450 ms. It also never downloads anything: with dependencies missing, `npx prettier` fetched Prettier from the registry and ran it.
 - The Stop hook runs a full typecheck at the end of every turn. That is fast in a repo this size and will get slower as a codebase grows.
 
 ## Where this repo differs from the plan or the docs
 
-| Difference                                                      | Reason                                                                                                                                                                                                 |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| TypeScript is pinned to version 6                               | The linter, typescript-eslint, does not support TypeScript 7 yet                                                                                                                                       |
-| The `/release` skill uses `npm version` and `CHANGELOG.md`      | The changesets tool needs interactive setup, which is too much for a starter                                                                                                                           |
-| `migrate.sh` adds `--bare` only when `ANTHROPIC_API_KEY` is set | The docs example uses `--bare`, but bare mode does not work with a Claude plan sign-in                                                                                                                 |
-| The database is SQLite through Node's built-in `node:sqlite`    | No extra install for learners. Node 22 marks it as experimental, and the warning is hidden                                                                                                             |
-| `migrations/` is locked by the hook only, with no deny rule     | `Edit` deny rules apply to every tool that edits files, so a deny rule on the folder would also stop Claude adding a new migration file. The hook blocks changes to existing files and allows new ones |
-| The video link is missing from the README                       | The video is not published yet                                                                                                                                                                         |
+| Difference                                                                | Reason                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TypeScript is pinned to version 6                                         | The linter, typescript-eslint, does not support TypeScript 7 yet                                                                                                                                       |
+| The `/release` skill uses `npm version` and `CHANGELOG.md`                | The changesets tool needs interactive setup, which is too much for a starter                                                                                                                           |
+| `migrate.sh` adds `--bare` only when `ANTHROPIC_API_KEY` is set           | The docs example uses `--bare`, but bare mode does not work with a Claude plan sign-in                                                                                                                 |
+| The database is SQLite through Node's built-in `node:sqlite`              | No extra install for learners. Node 22 marks it as experimental, and the warning is hidden                                                                                                             |
+| `migrations/` is locked by the hook only, with no deny rule               | `Edit` deny rules apply to every tool that edits files, so a deny rule on the folder would also stop Claude adding a new migration file. The hook blocks changes to existing files and allows new ones |
+| The formatter hook calls `node_modules/.bin/prettier`, not `npx prettier` | The docs example uses `npx`. The local program is faster, is always the pinned version, and cannot download a package on its own                                                                       |
+| The video link is missing from the README                                 | The video is not published yet                                                                                                                                                                         |
 
 ## The plan's finish checks
 

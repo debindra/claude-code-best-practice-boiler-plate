@@ -17,6 +17,13 @@ test('settings.json has the deny rules and the three hooks', () => {
   expect(Object.keys(settings.hooks).sort()).toEqual(['PostToolUse', 'PreToolUse', 'Stop']);
 });
 
+test("the formatter hook uses the project's own Prettier", () => {
+  // `npx prettier` downloads and runs a copy when dependencies are not installed.
+  const hooks = JSON.stringify(settings.hooks.PostToolUse);
+  expect(hooks).toContain('node_modules/.bin/prettier');
+  expect(hooks).not.toContain('npx');
+});
+
 test('migrations are locked by the hook, not by a deny rule', () => {
   // An Edit deny rule applies to every tool that edits files, so it would also stop
   // Claude from adding a new migration file. The hook allows new files.

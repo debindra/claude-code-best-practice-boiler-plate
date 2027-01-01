@@ -9,6 +9,8 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// The project's own Prettier. Never `npx prettier`, which downloads a copy when this one is missing.
+const PRETTIER = join('node_modules', '.bin', 'prettier');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const fail = (message) => {
   console.error(message);
@@ -85,6 +87,8 @@ function startPoint(from) {
 async function start(n, from) {
   const dir = lessonDir(n);
   if (!dir) fail(`There is no lesson ${n}. Lessons run from 0 to 6.`);
+  if (!existsSync(PRETTIER))
+    fail('Dependencies are not installed. Run `pnpm install`, then try again.');
   if (git('status', '--porcelain')) {
     fail(
       'You have unsaved changes. Commit them, or run `pnpm lesson:reset --discard`, then try again.',
@@ -108,8 +112,7 @@ async function start(n, from) {
         .split('\n')
         .filter(Boolean);
       if (changed.length) {
-        execFileSync('npx', [
-          'prettier',
+        execFileSync(PRETTIER, [
           '--write',
           '--ignore-unknown',
           '--log-level',

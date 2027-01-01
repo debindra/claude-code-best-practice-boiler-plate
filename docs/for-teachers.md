@@ -46,13 +46,13 @@ To see what a student did, ask for `git log --oneline main..lesson-N` and `git d
 
 ## Common problems
 
-| Problem                               | Cause                                | Fix                                                 |
-| ------------------------------------- | ------------------------------------ | --------------------------------------------------- |
-| `/hooks` shows nothing                | The folder was not trusted           | Exit, run `claude` again, accept the trust question |
-| The formatter hook does nothing       | `jq` is not installed                | `pnpm doctor:setup` shows the install command       |
-| `pnpm lesson:start` refuses           | There are unsaved changes            | Commit them, or `pnpm lesson:reset --discard`       |
-| Claude's output differs from the page | Normal. Wording changes between runs | Compare the result, not the words                   |
-| Integration tests are skipped         | No `.env` file                       | `pnpm doctor:setup` creates it                      |
+| Problem                               | Cause                                                | Fix                                                 |
+| ------------------------------------- | ---------------------------------------------------- | --------------------------------------------------- |
+| `/hooks` shows nothing                | The folder was not trusted                           | Exit, run `claude` again, accept the trust question |
+| The formatter hook does nothing       | `jq` is not installed, or `pnpm install` was not run | `pnpm doctor:setup` shows the install command       |
+| `pnpm lesson:start` refuses           | There are unsaved changes                            | Commit them, or `pnpm lesson:reset --discard`       |
+| Claude's output differs from the page | Normal. Wording changes between runs                 | Compare the result, not the words                   |
+| Integration tests are skipped         | No `.env` file                                       | `pnpm doctor:setup` creates it                      |
 
 ## What has and has not been tested
 

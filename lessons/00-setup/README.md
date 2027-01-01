@@ -20,7 +20,10 @@ The lessons use your own Claude plan. Only lesson 6 runs without you watching, a
    pnpm check
    ```
 
-2. Start Claude Code in this folder with `claude`. If it asks whether you trust the folder, say yes. The hooks only run in a trusted folder.
+2. Start Claude Code in this folder, the top folder of the repo, with `claude`. If it asks whether you trust the folder, say yes. The hooks only run in a trusted folder.
+
+   Always start it here, not in `src/` or another subfolder. From a subfolder Claude still reads `CLAUDE.md`, but `.claude/settings.json` is not loaded, so none of the locks apply.
+
 3. Type `/context all`. Find `CLAUDE.md` under "Memory files".
 4. Type `/hooks`. You should see three: one before edits, one after edits, one when Claude stops.
 5. Type `/doctor`. Read what it says about `CLAUDE.md`.
@@ -35,7 +38,8 @@ The lessons use your own Claude plan. Only lesson 6 runs without you watching, a
 ## If it did not work
 
 - `pnpm doctor:setup` names each missing thing and how to install it. Fix those and run it again.
-- No hooks in `/hooks`? You probably did not trust the folder. Exit, run `claude` again and accept.
+- No hooks in `/hooks`? You probably did not trust the folder, or you started `claude` in a subfolder. Exit, go to the top folder of the repo, run `claude` again and accept.
+- Claude keeps getting "Stop hook feedback" about missing type definitions? The dependencies are not installed. Run `pnpm install`.
 
 ## Where this is in the video
 
