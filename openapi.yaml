@@ -18,6 +18,7 @@ paths:
         '200': { description: Signed in. }
         '400': { description: The body did not fit the schema. }
         '401': { description: Wrong email or password. }
+        '429': { description: Over the rate limit. See the Retry-After header. }
   /v1/refresh:
     post:
       operationId: refresh
@@ -26,6 +27,7 @@ paths:
         '200': { description: A new session. }
         '400': { description: The body did not fit the schema. }
         '401': { description: The refresh token is unknown or has expired. }
+        '429': { description: Over the rate limit. See the Retry-After header. }
   /v1/notes:
     get:
       operationId: listNotes
@@ -33,6 +35,7 @@ paths:
       responses:
         '200': { description: The notes. }
         '401': { description: Not signed in. }
+        '429': { description: Over the rate limit. See the Retry-After header. }
     post:
       operationId: createNote
       summary: Creates a note for the signed-in user.
@@ -40,6 +43,7 @@ paths:
         '201': { description: The new note. }
         '400': { description: The body did not fit the schema. }
         '401': { description: Not signed in. }
+        '429': { description: Over the rate limit. See the Retry-After header. }
   /notes:
     get:
       operationId: legacyListNotes
@@ -48,3 +52,4 @@ paths:
       responses:
         '200': { description: A bare array of notes. }
         '401': { description: Not signed in. }
+        '429': { description: Over the rate limit. See the Retry-After header. }

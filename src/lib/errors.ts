@@ -23,6 +23,12 @@ export const unauthorized = (message = 'Sign in to continue.', code = 'unauthori
 export const notFound = (message = 'Not found.', code = 'not_found') =>
   new AppError(404, code, message);
 
+/** Over the rate limit. `retryAfterSeconds` goes into the Retry-After header. */
+export const tooManyRequests = (retryAfterSeconds: number) =>
+  new AppError(429, 'rate_limited', 'Too many requests. Try again shortly.', {
+    'Retry-After': String(retryAfterSeconds),
+  });
+
 /** The JSON shape every error response uses. */
 export function errorBody(code: string, message: string) {
   return { error: { code, message } };
